@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đố Vui Văn Học</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#241726;
+    --parchment:#f4ead4;
+    --parchment-2:#ece0c4;
+    --indigo-1:#181229;
+    --indigo-2:#341846;
+    --burgundy:#5c1a3a;
+    --gold:#d8b25c;
+    --gold-bright:#f0cf7e;
+    --rose:#c85a6e;
+    --sage:#5f9c7c;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(200,90,110,0.25), transparent 60%),
+      radial-gradient(ellipse 900px 600px at 90% 110%, rgba(216,178,92,0.18), transparent 55%),
+      linear-gradient(160deg, var(--indigo-1), var(--indigo-2) 55%, var(--burgundy) 120%);
+    font-family:'Be Vietnam Pro', sans-serif;
+    color:var(--parchment);
+    padding:36px 18px 60px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{max-width:1080px;margin:0 auto;position:relative;z-index:1;}
+
+  /* ---------- HEADER ---------- */
+  header{text-align:center;margin-bottom:8px;}
+  .eyebrow{
+    font-size:12.5px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--gold-bright); opacity:.85; font-weight:600;
+  }
+  h1{
+    font-family:'Playfair Display', serif;
+    font-weight:900;
+    font-size:clamp(34px,6vw,58px);
+    margin:6px 0 10px;
+    background:linear-gradient(100deg,var(--gold-bright),#fff 45%,var(--rose) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    letter-spacing:.5px;
+  }
+  .subtitle{
+    max-width:560px;margin:0 auto; color:#e7dcc4; opacity:.8;
+    font-size:15px; line-height:1.6;
+  }
+
+  /* ---------- PROGRESS BAR ---------- */
+  .progress-shell{
+    max-width:520px;margin:26px auto 6px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .progress-track{
+    flex:1;height:10px;border-radius:99px;
+    background:rgba(255,255,255,0.12);
+    overflow:hidden;border:1px solid rgba(255,255,255,0.18);
+  }
+  .progress-fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--rose),var(--gold-bright));
+    transition:width .5s cubic-bezier(.65,0,.35,1);
+    border-radius:99px;
+  }
+  .progress-label{font-size:13px;font-weight:600;color:var(--gold-bright);white-space:nowrap;font-variant-numeric:tabular-nums;}
+
+  /* ---------- SHELF / CARD GRID ---------- */
+  .shelf{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:16px;
+    margin-top:34px;
+    perspective:1400px;
+  }
+  @media(max-width:820px){.shelf{grid-template-columns:repeat(3,1fr);}}
+  @media(max-width:520px){.shelf{grid-template-columns:repeat(2,1fr);}}
+
+  .card{
+    aspect-ratio:3/4;
+    position:relative;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform .65s cubic-bezier(.68,-0.25,.27,1.25);
+  }
+  .card.flipped{transform:rotateY(180deg);}
+  .card:focus-visible{outline:3px solid var(--gold-bright); outline-offset:4px; border-radius:10px;}
+
+  .face{
+    position:absolute;inset:0;
+    border-radius:10px;
+    backface-visibility:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:10px;
+  }
+
+  .front{
+    background:
+      linear-gradient(155deg, var(--burgundy), #7a2a4c 55%, var(--rose) 130%);
+    box-shadow:0 8px 20px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.08);
+    color:var(--gold-bright);
+  }
+  .front::after{
+    content:"";
+    position:absolute; left:10px; top:0; bottom:0; width:2px;
+    background:rgba(0,0,0,0.25);
+  }
+  .front .num{
+    font-family:'Playfair Display',serif; font-weight:900;
+    font-size:clamp(26px,4vw,34px);
+  }
+  .front .label{font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; opacity:.85; margin-top:4px;}
+  .front .spark{position:absolute;top:10px;right:12px;font-size:14px;opacity:.6;}
+
+  .back{
+    background:linear-gradient(160deg,var(--parchment),var(--parchment-2));
+    color:var(--ink);
+    transform:rotateY(180deg);
+    box-shadow:0 8px 20px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(0,0,0,0.08);
+    justify-content:flex-start;
+    overflow-y:auto;
+  }
+  .back .qnum{
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--burgundy);font-weight:700;margin-bottom:6px;
+  }
+  .back .qtext{
+    font-family:'Playfair Display',serif;font-weight:700;
+    font-size:12.5px;line-height:1.4;text-align:left;
+  }
+  .done-mark{
+    position:absolute; top:8px; right:8px;
+    width:20px;height:20px;border-radius:50%;
+    background:var(--sage);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:#fff;
+    opacity:0; transform:scale(0);
+    transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .card.answered .done-mark{opacity:1;transform:scale(1);}
+
+  /* ---------- READING PANEL ---------- */
+  .panel{
+    margin-top:34px;
+    background:linear-gradient(160deg,var(--parchment),var(--parchment-2));
+    border-radius:16px;
+    color:var(--ink);
+    padding:30px 32px 34px;
+    box-shadow:0 20px 45px rgba(0,0,0,0.35);
+    display:none;
+    position:relative;
+    overflow:hidden;
+  }
+  .panel.show{display:block; animation:riseIn .45s cubic-bezier(.2,.9,.3,1.2);}
+  @keyframes riseIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+  .panel::before{
+    content:"";
+    position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:linear-gradient(180deg,var(--rose),var(--gold));
+  }
+  .panel-eyebrow{
+    font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--burgundy);font-weight:700;
+  }
+  .panel h2{
+    font-family:'Playfair Display',serif;font-size:clamp(20px,3vw,26px);
+    margin:8px 0 18px; line-height:1.35;
+  }
+
+  .think-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .btn{
+    border:none;border-radius:99px;padding:11px 22px;font-weight:700;
+    font-size:14px;cursor:pointer;font-family:inherit;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(0);}
+  .btn-primary{
+    background:linear-gradient(100deg,var(--burgundy),var(--rose));
+    color:#fff9ee; box-shadow:0 8px 18px rgba(92,26,58,0.35);
+  }
+  .btn-ghost{
+    background:transparent;color:var(--burgundy);
+    border:2px solid var(--burgundy);
+  }
+  .btn-nav{
+    background:rgba(36,23,38,0.08); color:var(--ink);
+  }
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+  .answer-box{
+    max-height:0; overflow:hidden;
+    transition:max-height .5s cubic-bezier(.2,.9,.3,1.2);
+    background:rgba(216,178,92,0.16);
+    border:1px dashed var(--gold);
+    border-radius:12px;
+  }
+  .answer-box.open{max-height:400px;margin-bottom:16px;}
+  .answer-inner{padding:16px 18px;font-size:14.5px;line-height:1.65;}
+  .answer-inner b{color:var(--burgundy);}
+
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap;}
+  .nav-group{display:flex;gap:10px;}
+  .counter{font-size:13px;color:#6b5a4a;font-weight:600;}
+
+  /* ---------- FINISH SCREEN ---------- */
+  .finish{
+    display:none;text-align:center;margin-top:40px;
+    background:linear-gradient(160deg,var(--parchment),var(--parchment-2));
+    border-radius:18px;padding:42px 24px;color:var(--ink);
+    box-shadow:0 20px 45px rgba(0,0,0,0.35);
+  }
+  .finish.show{display:block;animation:riseIn .5s ease;}
+  .finish h2{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,34px);margin-bottom:10px;color:var(--burgundy);}
+  .finish p{max-width:480px;margin:0 auto 20px;line-height:1.7;color:#4b3b2f;}
+
+  footer{text-align:center;margin-top:34px;font-size:12px;color:#cbb98f;opacity:.7;}
+
+  .confetti{
+    position:fixed;top:-10px;pointer-events:none;z-index:50;
+    border-radius:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, .panel, .answer-box, .done-mark, .btn{transition:none!important;animation:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Trò chơi tương tác</div>
+    <h1>Đố Vui Văn Học</h1>
+    <p class="subtitle">Chọn một cuốn sách trên kệ để mở câu hỏi. Suy nghĩ câu trả lời của riêng em, rồi lật mở gợi ý để đối chiếu.</p>
+  </header>
+
+  <div class="progress-shell">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 10 đã khám phá</div>
+  </div>
+
+  <div class="shelf" id="shelf"></div>
+
+  <div class="panel" id="panel">
+    <div class="panel-eyebrow" id="panelEyebrow">Câu hỏi 1</div>
+    <h2 id="panelQuestion"></h2>
+
+    <div class="think-row">
+      <button class="btn btn-primary" id="revealBtn">💡 Xem gợi ý trả lời</button>
+      <button class="btn btn-ghost" id="hideBtn" style="display:none;">Ẩn gợi ý</button>
+    </div>
+
+    <div class="answer-box" id="answerBox">
+      <div class="answer-inner"><b>Gợi ý trả lời:</b> <span id="answerText"></span></div>
+    </div>
+
+    <div class="nav-row">
+      <div class="nav-group">
+        <button class="btn btn-nav" id="prevBtn">← Câu trước</button>
+        <button class="btn btn-nav" id="nextBtn">Câu sau →</button>
+      </div>
+      <div class="counter" id="panelCounter"></div>
+    </div>
+  </div>
+
+  <div class="finish" id="finish">
+    <h2>🎉 Em đã khám phá hết 10 câu hỏi!</h2>
+    <p>Văn học không có đáp án tuyệt đối đúng hay sai — điều quý giá nhất là những cảm nhận rất riêng mà em vừa suy nghĩ qua. Hãy thử chơi lại và xem lần này em trả lời có khác đi không nhé.</p>
+    <button class="btn btn-primary" id="restartBtn">↺ Chơi lại từ đầu</button>
+  </div>
+
+  <footer>Đố vui văn học · 10 câu hỏi cảm nhận</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"Theo em, văn học có thể thay đổi con người không? Vì sao?",
+   a:"Có. Văn học giúp con người biết đồng cảm, yêu thương, hiểu bản thân và nhìn cuộc sống sâu sắc hơn qua những câu chuyện, nhân vật và số phận."},
+  {q:"Một tác phẩm văn học khiến em nhớ nhất là tác phẩm nào? Điều gì làm em ấn tượng?",
+   a:"Ví dụ Vợ nhặt, Chiếc thuyền ngoài xa, Lặng lẽ Sa Pa... Ấn tượng vì nhân vật, thông điệp nhân văn hoặc chi tiết giàu ý nghĩa."},
+  {q:"Theo em, vì sao văn học được gọi là “tiếng nói của trái tim”?",
+   a:"Vì văn học xuất phát từ cảm xúc, tình cảm của con người và truyền cảm xúc ấy đến người đọc."},
+  {q:"Nếu được gặp một nhân vật văn học, em muốn gặp ai và muốn nói điều gì?",
+   a:"Có thể chọn Chí Phèo, Mị, ông Hai, Phùng... và chia sẻ điều muốn hỏi hoặc muốn động viên nhân vật."},
+  {q:"Chi tiết nào trong một tác phẩm em từng đọc khiến em xúc động nhất?",
+   a:"Ví dụ bát cháo hành trong Chí Phèo, tiếng sáo trong Vợ chồng A Phủ, chiếc lược ngà trong Chiếc lược ngà..."},
+  {q:"Theo em, một nhân vật “đẹp” trong văn học là người như thế nào?",
+   a:"Không nhất thiết hoàn hảo, mà có phẩm chất tốt đẹp, biết yêu thương, dũng cảm hoặc giàu khát vọng sống."},
+  {q:"Nếu phải chọn một câu văn hoặc câu thơ làm phương châm sống, em sẽ chọn câu nào?",
+   a:"Ví dụ: “Sống là cho đâu chỉ nhận riêng mình” — nhắc nhở sống biết sẻ chia."},
+  {q:"Theo em, đọc văn học khác gì xem phim chuyển thể?",
+   a:"Đọc văn giúp tưởng tượng, cảm nhận ngôn từ và chiều sâu nội tâm; phim giúp hình dung trực quan nhưng có thể thay đổi cách cảm nhận."},
+  {q:"Một tác phẩm văn học cũ có còn ý nghĩa với học sinh ngày nay không?",
+   a:"Có. Dù bối cảnh thay đổi, những giá trị về tình người, gia đình, lòng yêu nước, khát vọng sống vẫn còn nguyên giá trị."},
+  {q:"Theo em, điều quan trọng nhất mà văn học mang lại cho người đọc là gì?",
+   a:"Văn học nuôi dưỡng tâm hồn, bồi đắp nhân cách, mở rộng hiểu biết về con người và cuộc sống."}
+];
+
+const shelf = document.getElementById('shelf');
+const panel = document.getElementById('panel');
+const finish = document.getElementById('finish');
+const progressFill = document.getElementById('progressFill');
+const progressLabel = document.getElementById('progressLabel');
+
+let currentIndex = null;
+const answered = new Set();
+const revealedThisView = new Set();
+
+function buildShelf(){
+  shelf.innerHTML = '';
+  QUESTIONS.forEach((item,i)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.tabIndex = 0;
+    card.setAttribute('role','button');
+    card.setAttribute('aria-label', 'Mở câu hỏi ' + (i+1));
+    card.dataset.index = i;
+    card.innerHTML = `
+      <div class="face front">
+        <span class="spark">✦</span>
+        <div class="num">${i+1}</div>
+        <div class="label">Chương ${i+1}</div>
+      </div>
+      <div class="face back">
+        <div class="qnum">Câu ${i+1}</div>
+        <div class="qtext">${item.q}</div>
+        <div class="done-mark">✓</div>
+      </div>
+    `;
+    card.addEventListener('click', ()=> openQuestion(i));
+    card.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openQuestion(i);} });
+    shelf.appendChild(card);
+  });
+}
+
+function flipCardVisual(i, flipped){
+  const card = shelf.querySelector(`.card[data-index="${i}"]`);
+  if(!card) return;
+  card.classList.toggle('flipped', flipped);
+}
+
+function openQuestion(i){
+  if(currentIndex !== null) flipCardVisual(currentIndex, false);
+  currentIndex = i;
+  flipCardVisual(i, true);
+  renderPanel();
+  panel.classList.add('show');
+  finish.classList.remove('show');
+  setTimeout(()=> panel.scrollIntoView({behavior:'smooth', block:'center'}), 200);
+}
+
+function renderPanel(){
+  const item = QUESTIONS[currentIndex];
+  document.getElementById('panelEyebrow').textContent = 'Câu hỏi ' + (currentIndex+1) + ' / 10';
+  document.getElementById('panelQuestion').textContent = item.q;
+  document.getElementById('panelCounter').textContent = (currentIndex+1) + ' / ' + QUESTIONS.length;
+  document.getElementById('answerText').textContent = item.a;
+
+  const box = document.getElementById('answerBox');
+  const revealBtn = document.getElementById('revealBtn');
+  const hideBtn = document.getElementById('hideBtn');
+  const isOpen = revealedThisView.has(currentIndex);
+  box.classList.toggle('open', isOpen);
+  revealBtn.style.display = isOpen ? 'none' : 'inline-block';
+  hideBtn.style.display = isOpen ? 'inline-block' : 'none';
+
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex === QUESTIONS.length - 1;
+}
+
+document.getElementById('revealBtn').addEventListener('click', ()=>{
+  revealedThisView.add(currentIndex);
+  markAnswered(currentIndex);
+  renderPanel();
+});
+document.getElementById('hideBtn').addEventListener('click', ()=>{
+  revealedThisView.delete(currentIndex);
+  renderPanel();
+});
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  if(currentIndex>0) openQuestion(currentIndex-1);
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if(currentIndex<QUESTIONS.length-1) openQuestion(currentIndex+1);
+});
+document.getElementById('restartBtn').addEventListener('click', restart);
+
+function markAnswered(i){
+  if(answered.has(i)) return;
+  answered.add(i);
+  const card = shelf.querySelector(`.card[data-index="${i}"]`);
+  if(card) card.classList.add('answered');
+  updateProgress();
+  if(answered.size === QUESTIONS.length){
+    setTimeout(()=>{
+      finish.classList.add('show');
+      launchConfetti();
+      finish.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 500);
+  }
+}
+
+function updateProgress(){
+  const pct = Math.round((answered.size / QUESTIONS.length) * 100);
+  progressFill.style.width = pct + '%';
+  progressLabel.textContent = answered.size + ' / ' + QUESTIONS.length + ' đã khám phá';
+}
+
+function restart(){
+  answered.clear();
+  revealedThisView.clear();
+  currentIndex = null;
+  panel.classList.remove('show');
+  finish.classList.remove('show');
+  buildShelf();
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function launchConfetti(){
+  const colors = ['#d8b25c','#c85a6e','#f0cf7e','#5f9c7c','#f4ead4'];
+  for(let i=0;i<70;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    const size = 6 + Math.random()*6;
+    el.style.width = size+'px';
+    el.style.height = (size*0.4)+'px';
+    el.style.left = Math.random()*100+'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.opacity = 0.9;
+    document.body.appendChild(el);
+    const duration = 2200 + Math.random()*1800;
+    const rotate = (Math.random()*720-360);
+    el.animate([
+      { transform:`translateY(0) rotate(0deg)`, opacity:1 },
+      { transform:`translateY(${window.innerHeight+40}px) rotate(${rotate}deg)`, opacity:0.9 }
+    ], { duration, easing:'cubic-bezier(.4,.1,.6,.9)' });
+    setTimeout(()=> el.remove(), duration+50);
+  }
+}
+
+buildShelf();
+updateProgress();
+</script>
+</body>
+</html>
